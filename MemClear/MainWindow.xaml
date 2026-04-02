@@ -1,0 +1,458 @@
+﻿<Window x:Class="MemClear.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MemClear" Height="580" Width="680"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E2E">
+
+    <Window.Resources>
+        <!-- Accent color brushes -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#7C3AED"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#9333EA"/>
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#6D28D9"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#2A2A3E"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#3A3A50"/>
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#E0E0E0"/>
+        <SolidColorBrush x:Key="ForegroundDimBrush" Color="#9090A0"/>
+        <SolidColorBrush x:Key="TextBoxBackgroundBrush" Color="#1E1E2E"/>
+        <SolidColorBrush x:Key="StatusBarBrush" Color="#252538"/>
+
+        <!-- Clear Now Button Style -->
+        <Style x:Key="ClearButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle Button Style -->
+        <Style x:Key="ToggleButtonStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#3A3A50"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Content" Value="Start"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Content" Value="Stop"/>
+                                <Setter TargetName="border" Property="Background" Value="#DC2626"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark TextBox Style -->
+        <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource TextBoxBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="BorderBrush" Value="#3A3A50"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="CaretBrush" Value="#E0E0E0"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="0"
+                                          Padding="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark CheckBox Style -->
+        <Style x:Key="DarkCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#C0C0D0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="checkBorder"
+                                    Width="16" Height="16"
+                                    CornerRadius="3"
+                                    BorderBrush="#4A4A60"
+                                    BorderThickness="1.5"
+                                    Background="Transparent"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0">
+                                <TextBlock x:Name="checkMark"
+                                           Text="&#x2713;"
+                                           Foreground="White"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="0,-1,0,0"
+                                           Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="checkBorder" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar Area -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="MemClear"
+                       Foreground="White"
+                       FontSize="24"
+                       FontWeight="Bold"/>
+            <TextBlock Text="Memory Management Tool"
+                       Foreground="{StaticResource ForegroundDimBrush}"
+                       FontSize="13"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Row 1: Standby List and Modified Page List -->
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Card 1: Standby List -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Standby List"
+                               Foreground="White"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="btnClearStandby"
+                            Content="Clear Now"
+                            Style="{StaticResource ClearButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"/>
+
+                    <CheckBox Grid.Row="2"
+                              x:Name="chkAutoStandby"
+                              Content="&#xC790;&#xB3D9; &#xC2E4;&#xD589;"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Margin="0,0,0,8"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="&#xC8FC;&#xAE30; (&#xCD08;)"
+                                   Foreground="{StaticResource ForegroundDimBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <TextBox x:Name="txtIntervalStandby"
+                                 Text="60"
+                                 Width="52"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Margin="0,0,8,0"/>
+                        <ToggleButton x:Name="btnToggleStandby"
+                                      Style="{StaticResource ToggleButtonStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4"
+                               x:Name="txtStatusStandby"
+                               Text="&#xB300;&#xAE30; &#xC911;"
+                               Foreground="{StaticResource ForegroundDimBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Bottom"/>
+                </Grid>
+            </Border>
+
+            <!-- Card 2: Modified Page List -->
+            <Border Grid.Column="2"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Modified Page List"
+                               Foreground="White"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="btnClearModified"
+                            Content="Clear Now"
+                            Style="{StaticResource ClearButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"/>
+
+                    <CheckBox Grid.Row="2"
+                              x:Name="chkAutoModified"
+                              Content="&#xC790;&#xB3D9; &#xC2E4;&#xD589;"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Margin="0,0,0,8"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="&#xC8FC;&#xAE30; (&#xCD08;)"
+                                   Foreground="{StaticResource ForegroundDimBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <TextBox x:Name="txtIntervalModified"
+                                 Text="60"
+                                 Width="52"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Margin="0,0,8,0"/>
+                        <ToggleButton x:Name="btnToggleModified"
+                                      Style="{StaticResource ToggleButtonStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4"
+                               x:Name="txtStatusModified"
+                               Text="&#xB300;&#xAE30; &#xC911;"
+                               Foreground="{StaticResource ForegroundDimBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Bottom"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Row 2: Working Sets and System Working Set -->
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Card 3: Working Sets -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="Working Sets"
+                               Foreground="White"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="btnClearWorkingSets"
+                            Content="Clear Now"
+                            Style="{StaticResource ClearButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"/>
+
+                    <CheckBox Grid.Row="2"
+                              x:Name="chkAutoWorkingSets"
+                              Content="&#xC790;&#xB3D9; &#xC2E4;&#xD589;"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Margin="0,0,0,8"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="&#xC8FC;&#xAE30; (&#xCD08;)"
+                                   Foreground="{StaticResource ForegroundDimBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <TextBox x:Name="txtIntervalWorkingSets"
+                                 Text="60"
+                                 Width="52"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Margin="0,0,8,0"/>
+                        <ToggleButton x:Name="btnToggleWorkingSets"
+                                      Style="{StaticResource ToggleButtonStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4"
+                               x:Name="txtStatusWorkingSets"
+                               Text="&#xB300;&#xAE30; &#xC911;"
+                               Foreground="{StaticResource ForegroundDimBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Bottom"/>
+                </Grid>
+            </Border>
+
+            <!-- Card 4: System Working Set -->
+            <Border Grid.Column="2"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="System Working Set"
+                               Foreground="White"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,10"/>
+
+                    <Button Grid.Row="1"
+                            x:Name="btnClearSystemWS"
+                            Content="Clear Now"
+                            Style="{StaticResource ClearButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"/>
+
+                    <CheckBox Grid.Row="2"
+                              x:Name="chkAutoSystemWS"
+                              Content="&#xC790;&#xB3D9; &#xC2E4;&#xD589;"
+                              Style="{StaticResource DarkCheckBoxStyle}"
+                              Margin="0,0,0,8"/>
+
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="&#xC8FC;&#xAE30; (&#xCD08;)"
+                                   Foreground="{StaticResource ForegroundDimBrush}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <TextBox x:Name="txtIntervalSystemWS"
+                                 Text="60"
+                                 Width="52"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Margin="0,0,8,0"/>
+                        <ToggleButton x:Name="btnToggleSystemWS"
+                                      Style="{StaticResource ToggleButtonStyle}"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4"
+                               x:Name="txtStatusSystemWS"
+                               Text="&#xB300;&#xAE30; &#xC911;"
+                               Foreground="{StaticResource ForegroundDimBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Bottom"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="3"
+                Background="{StaticResource StatusBarBrush}"
+                CornerRadius="6"
+                Padding="14,8"
+                Margin="0,16,0,0">
+            <TextBlock x:Name="txtMainStatus"
+                       Text="&#xC900;&#xBE44; &#xC644;&#xB8CC;"
+                       Foreground="{StaticResource ForegroundDimBrush}"
+                       FontSize="12"/>
+        </Border>
+    </Grid>
+</Window>
